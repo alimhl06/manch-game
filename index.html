@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>منچ کلاسیک</title>
+<meta name="theme-color" content="#140f22">
+<meta name="description" content="بازی خانوادگی تاس و مهره — دو تا چهار نفره، گروهی یا در برابر ربات">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="منچ کلاسیک">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+
+:root{
+  --wood-dark:#140f22;
+  --wood:#241a3d;
+  --wood-light:#332552;
+  --gold:#8b5cf6;
+  --gold-soft:#c9aeff;
+  --cream:#f6edd9;
+  --ink:#ece6fa;
+  --ink-dim:#a99bc9;
+  --red:#e0483e;   --red-dk:#a8291f;   --red-lt:#f6c9c5;
+  --green:#2f9e6f; --green-dk:#1c6b49; --green-lt:#c8ecdb;
+  --yellow:#f0b429;--yellow-dk:#b9820c;--yellow-lt:#fbe7b8;
+  --blue:#3d6fd6;  --blue-dk:#22459c;  --blue-lt:#cbd9f7;
+}
+
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{
+  margin:0; padding:0; height:100%;
+  background:radial-gradient(120% 90% at 50% -10%, #362a5c 0%, var(--wood-dark) 55%), var(--wood-dark);
+  font-family:'Vazirmatn',sans-serif;
+  color:var(--ink);
+  overscroll-behavior:none;
+  user-select:none;
+}
+#app{
+  min-height:100dvh;
+  display:flex; flex-direction:column; align-items:center;
+  padding:14px 12px calc(18px + env(safe-area-inset-bottom));
+  max-width:520px; margin:0 auto;
+}
+
+/* ---------- Mode select screen ---------- */
+#modeSelect{ width:100%; display:flex; flex-direction:column; align-items:center; padding-top:10vh; animation:fadeIn .5s ease;}
+.mode-card{
+  width:100%; display:flex; align-items:center; gap:16px; padding:20px;
+  background:linear-gradient(180deg, var(--wood-light), var(--wood));
+  border:1.5px solid rgba(201,162,39,.35); border-radius:18px; margin-bottom:14px;
+  cursor:pointer; transition:.18s; box-shadow:0 10px 26px rgba(0,0,0,.35);
+}
+.mode-card:active{transform:scale(.98);}
+.mode-card:hover{border-color:var(--gold);}
+.mode-icon{font-size:2.1rem; flex-shrink:0; width:54px; height:54px; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.25); border-radius:14px;}
+.mode-title{font-weight:800; font-size:1.05rem; color:var(--gold-soft); margin-bottom:4px;}
+.mode-desc{font-size:.78rem; color:var(--ink-dim); line-height:1.5;}
+
+/* ---------- Setup screen ---------- */
+#setup{ width:100%; display:none; flex-direction:column; align-items:center; padding-top:8vh; animation:fadeIn .5s ease; position:relative;}
+#setup.show{display:flex;}
+.back-btn{position:absolute; top:0; right:0; background:rgba(0,0,0,.25); border:1px solid rgba(201,162,39,.3); color:var(--ink-dim); border-radius:10px; padding:7px 14px; font-family:inherit; font-size:.78rem; cursor:pointer;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+.brand{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+.brand-dot{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 3px rgba(0,0,0,.25) inset;}
+.brand h1{font-size:2.4rem; font-weight:800; margin:0; letter-spacing:1px; color:var(--gold-soft); text-shadow:0 2px 0 rgba(0,0,0,.4);}
+.tagline{color:var(--ink-dim); font-size:.9rem; margin:2px 0 30px; text-align:center;}
+.setup-card{width:100%; background:linear-gradient(180deg, var(--wood-light), var(--wood)); border:1px solid rgba(201,162,39,.35); border-radius:18px; padding:20px 18px; box-shadow:0 12px 30px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.05); margin-bottom:16px;}
+.setup-label{font-size:.82rem; color:var(--gold-soft); font-weight:600; margin-bottom:10px; display:flex; align-items:center; gap:8px;}
+.setup-label::after{content:''; flex:1; height:1px; background:rgba(201,162,39,.25);}
+.count-row{display:flex; gap:10px; margin-bottom:22px;}
+.count-btn{flex:1; padding:14px 0; border-radius:12px; border:1.5px solid rgba(201,162,39,.3); background:rgba(0,0,0,.2); color:var(--ink); font-family:inherit; font-size:1.3rem; font-weight:700; cursor:pointer; transition:.15s;}
+.count-btn.active{background:linear-gradient(180deg, var(--gold-soft), var(--gold)); color:var(--wood-dark); border-color:var(--gold); box-shadow:0 4px 14px rgba(201,162,39,.4);}
+.color-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.color-pick{display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:12px; border:1.5px solid rgba(255,255,255,.08); background:rgba(0,0,0,.18); cursor:pointer; transition:.15s; opacity:.5;}
+.color-pick.on{opacity:1; border-color:var(--c); background:color-mix(in srgb, var(--c) 22%, transparent);}
+.swatch{width:20px;height:20px;border-radius:50%; background:var(--c); box-shadow:0 0 0 2px rgba(0,0,0,.3) inset;}
+.color-pick span{font-weight:600; font-size:.95rem;}
+.start-btn{width:100%; padding:16px; border:none; border-radius:14px; margin-top:20px; background:linear-gradient(180deg, var(--gold-soft), var(--gold)); color:var(--wood-dark); font-family:inherit; font-size:1.1rem; font-weight:800; cursor:pointer; box-shadow:0 8px 22px rgba(201,162,39,.35);}
+.start-btn:active{transform:scale(.98);}
+.start-btn:disabled{opacity:.4; box-shadow:none;}
+.player-chip .bot-badge{font-size:.62rem; opacity:.75;}
+
+/* ---------- Game screen ---------- */
+#game{width:100%; display:none; flex-direction:column; align-items:center;}
+#game.show{display:flex;}
+.topbar{width:100%; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding:0 2px;}
+.icon-btn{background:rgba(0,0,0,.25); border:1px solid rgba(201,162,39,.3); color:var(--ink-dim); border-radius:10px; padding:7px 12px; font-family:inherit; font-size:.78rem; cursor:pointer;}
+
+.players-strip{display:flex; gap:8px; width:100%; margin-bottom:10px;}
+.player-chip{flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 4px; border-radius:12px; background:rgba(0,0,0,.22); border:2px solid transparent; transition:.2s; position:relative;}
+.player-chip.turn{border-color:var(--c); background:color-mix(in srgb, var(--c) 22%, rgba(0,0,0,.22)); box-shadow:0 0 14px color-mix(in srgb, var(--c) 45%, transparent);}
+.player-chip.done{opacity:.7;}
+.player-chip .dot{width:16px;height:16px;border-radius:50%;background:var(--c); box-shadow:0 0 0 2px rgba(0,0,0,.3) inset;}
+.player-chip .prog{font-size:.68rem; color:var(--ink-dim); font-weight:600;}
+.player-chip .rank-badge{position:absolute; top:-6px; right:-6px; width:20px; height:20px; border-radius:50%; background:var(--gold); color:var(--wood-dark); font-size:.65rem; font-weight:800; display:none; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,.4);}
+.player-chip.done .rank-badge{display:flex;}
+
+.board-wrap{width:100%; aspect-ratio:1/1; position:relative; border-radius:16px; overflow:visible; box-shadow:0 14px 34px rgba(0,0,0,.5), 0 0 0 6px var(--wood), 0 0 0 8px var(--gold); border-radius:16px;}
+.board-clip{position:absolute; inset:0; border-radius:16px; overflow:hidden;}
+#board{width:100%; height:100%; display:block; background:var(--cream);}
+
+.token{cursor:default;}
+.token.movable{cursor:pointer;}
+.token.movable .pawn-ring{animation:ringPulse 1.1s ease-in-out infinite;}
+.token.movable .pawn-body{animation:bob 1.1s ease-in-out infinite;}
+@keyframes ringPulse{0%,100%{opacity:.35; r:15;} 50%{opacity:.9; r:19;}}
+@keyframes bob{0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px)}}
+
+/* single die — fixed pixel size (no % padding bug), relocates to whichever player's turn it is */
+.control-row{width:100%; display:flex; align-items:center; gap:12px; margin-top:14px;}
+.game-die{
+  position:absolute; width:42px; height:42px; box-sizing:border-box;
+  border-radius:9px; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr);
+  padding:5px; background:#fffdf7;
+  box-shadow:0 3px 0 #cbb98c, 0 5px 8px rgba(0,0,0,.4);
+  border:2.5px solid rgba(120,95,45,.4);
+  transition:top .5s cubic-bezier(.3,1.3,.4,1), left .5s cubic-bezier(.3,1.3,.4,1), border-color .2s, opacity .2s;
+  cursor:pointer; z-index:6;
+}
+.game-die.pos-tl{top:10px; left:10px;}
+.game-die.pos-tr{top:10px; left:calc(100% - 52px);}
+.game-die.pos-br{top:calc(100% - 52px); left:calc(100% - 52px);}
+.game-die.pos-bl{top:calc(100% - 52px); left:10px;}
+.game-die.waiting{opacity:.4; pointer-events:none;}
+.game-die.active{animation:dieBreathe 1.4s ease-in-out infinite;}
+@keyframes dieBreathe{
+  0%,100%{box-shadow:0 3px 0 #cbb98c, 0 5px 8px rgba(0,0,0,.4), 0 0 0 0 var(--glow);}
+  50%{box-shadow:0 3px 0 #cbb98c, 0 5px 8px rgba(0,0,0,.4), 0 0 14px 4px var(--glow);}
+}
+.game-die.tossing{animation:toss .5s cubic-bezier(.3,.1,.3,1);}
+@keyframes toss{
+  0%{transform:translateY(0) rotate(0) scale(1);}
+  25%{transform:translateY(-14px) rotate(130deg) scale(1.08);}
+  50%{transform:translateY(-18px) rotate(260deg) scale(1.1);}
+  75%{transform:translateY(-4px) rotate(340deg) scale(1.02);}
+  100%{transform:translateY(0) rotate(360deg) scale(1);}
+}
+.die-pip{width:100%; height:100%; display:flex; align-items:center; justify-content:center;}
+.die-pip.on::after{content:''; width:76%; height:76%; border-radius:50%; background:radial-gradient(circle at 35% 30%, #4a3a28, #17110a);}
+
+.status{flex:1; background:rgba(0,0,0,.25); border:1px solid rgba(201,162,39,.25); border-radius:14px; padding:12px 14px; min-height:46px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:.9rem; color:var(--ink); line-height:1.5;}
+.status b{color:var(--gold-soft);}
+
+/* ---------- Rank banner (temporary, 3s, per finishing color) ---------- */
+#rankBanner{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(8,5,2,0); transition:background .4s ease; z-index:60; padding:20px; pointer-events:none;}
+#rankBanner.show{display:flex; background:rgba(8,5,2,.55);}
+.rank-banner-card{
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+  padding:26px 34px; border-radius:20px;
+  background:linear-gradient(180deg, var(--wood-light), var(--wood));
+  border:2px solid var(--c); box-shadow:0 0 40px var(--c), 0 20px 50px rgba(0,0,0,.6);
+  opacity:0; transform:scale(.75); transition:opacity .35s cubic-bezier(.2,1.4,.4,1), transform .35s cubic-bezier(.2,1.4,.4,1);
+}
+#rankBanner.show .rank-banner-card{opacity:1; transform:scale(1);}
+.rank-banner-badge{width:50px; height:50px; border-radius:50%; background:var(--c); box-shadow:0 0 24px var(--c), 0 0 0 5px rgba(0,0,0,.25) inset; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.3rem; color:#fff;}
+.rank-banner-text{font-size:1.15rem; font-weight:800; color:var(--gold-soft); text-align:center;}
+
+/* ---------- Final results screen ---------- */
+#finalScreen{position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:70; padding:24px;
+  background:radial-gradient(120% 90% at 50% 30%, #4a3410 0%, #1c1206 70%, #100b03 100%);
+  opacity:0; transition:opacity .8s ease;
+}
+#finalScreen.show{display:flex; opacity:1;}
+.final-inner{width:100%; max-width:380px; display:flex; flex-direction:column; align-items:center;}
+.final-title{color:var(--gold-soft); font-size:1.6rem; font-weight:800; margin:0 0 22px; text-shadow:0 2px 8px rgba(0,0,0,.5);}
+.final-list{width:100%; display:flex; flex-direction:column; gap:10px; margin-bottom:26px;}
+.final-row{
+  display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:14px;
+  background:rgba(0,0,0,.3); border:1.5px solid var(--c);
+  opacity:0; transform:translateY(14px); transition:opacity .5s ease, transform .5s ease;
+}
+.final-row.show{opacity:1; transform:translateY(0);}
+.final-rank-num{width:30px; height:30px; border-radius:50%; background:var(--gold); color:var(--wood-dark); font-weight:800; display:flex; align-items:center; justify-content:center; font-size:.95rem; flex-shrink:0;}
+.final-dot{width:18px; height:18px; border-radius:50%; background:var(--c); box-shadow:0 0 0 2px rgba(0,0,0,.3) inset; flex-shrink:0;}
+.final-name{color:var(--ink); font-weight:700; font-size:.98rem;}
+.final-actions{width:100%; display:flex; gap:10px;}
+.final-actions button{flex:1; padding:14px; border:none; border-radius:12px; font-family:inherit; font-weight:800; font-size:.95rem; cursor:pointer;}
+#playAgainBtn2{background:linear-gradient(180deg, var(--gold-soft), var(--gold)); color:var(--wood-dark); box-shadow:0 8px 20px rgba(201,162,39,.35);}
+#exitBtn{background:rgba(255,255,255,.08); color:var(--ink); border:1.5px solid rgba(255,255,255,.2) !important;}
+
+/* ---------- Rules modal ---------- */
+#rulesModal{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(8,5,2,.65); backdrop-filter:blur(2px); z-index:80; padding:18px;}
+#rulesModal.show{display:flex;}
+.rules-card{
+  width:100%; max-width:420px; max-height:82vh; display:flex; flex-direction:column;
+  background:linear-gradient(180deg, var(--wood-light), var(--wood));
+  border:1px solid rgba(201,162,39,.4); border-radius:20px;
+  box-shadow:0 20px 50px rgba(0,0,0,.6);
+  opacity:0; transform:scale(.9); transition:opacity .3s cubic-bezier(.2,1.4,.4,1), transform .3s cubic-bezier(.2,1.4,.4,1);
+}
+#rulesModal.show .rules-card{opacity:1; transform:scale(1);}
+.rules-header{display:flex; align-items:center; justify-content:space-between; padding:18px 20px 12px; border-bottom:1px solid rgba(201,162,39,.25); flex-shrink:0;}
+.rules-header h2{margin:0; color:var(--gold-soft); font-size:1.25rem; font-weight:800;}
+.rules-close{background:rgba(255,255,255,.08); border:none; color:var(--ink); width:30px; height:30px; border-radius:50%; font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center;}
+.rules-body{overflow-y:auto; padding:16px 20px; display:flex; flex-direction:column; gap:14px;}
+.rule-item{display:flex; align-items:flex-start; gap:12px;}
+.rule-icon{
+  flex-shrink:0; width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+  background:rgba(201,162,39,.15); border:1.5px solid rgba(201,162,39,.35); font-size:1.05rem;
+}
+.rule-text{color:var(--ink); font-size:.88rem; line-height:1.7;}
+.rule-text b{color:var(--gold-soft);}
+.rules-footer{padding:14px 20px 18px; flex-shrink:0;}
+.rules-footer button{width:100%; padding:13px; border:none; border-radius:12px; background:linear-gradient(180deg, var(--gold-soft), var(--gold)); color:var(--wood-dark); font-family:inherit; font-weight:800; font-size:.95rem; cursor:pointer;}
+</style>
+</head>
+
+<body>
+<div id="app">
+
+  <!-- ===== Mode select screen ===== -->
+  <div id="modeSelect">
+    <div class="brand">
+      <div class="brand-dot" style="background:var(--red)"></div>
+      <h1>منچ کلاسیک</h1>
+      <div class="brand-dot" style="background:var(--blue)"></div>
+    </div>
+    <p class="tagline">بازی خانوادگی تاس و مهره</p>
+
+    <div class="mode-card" data-mode="group">
+      <div class="mode-icon">👥</div>
+      <div class="mode-text">
+        <div class="mode-title">بخش گروهی</div>
+        <div class="mode-desc">همهٔ بازیکن‌ها روی یک گوشی، نوبتی بازی می‌کنند</div>
+      </div>
+    </div>
+    <div class="mode-card" data-mode="single">
+      <div class="mode-icon">🤖</div>
+      <div class="mode-text">
+        <div class="mode-title">تک‌نفره</div>
+        <div class="mode-desc">یک رنگ را انتخاب کنید و با ربات‌ها بازی کنید</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Setup screen ===== -->
+  <div id="setup">
+    <button class="icon-btn back-btn" id="backToModeBtn">‹ بازگشت</button>
+    <div class="brand">
+      <div class="brand-dot" style="background:var(--red)"></div>
+      <h1>منچ کلاسیک</h1>
+      <div class="brand-dot" style="background:var(--blue)"></div>
+    </div>
+    <p class="tagline">بازی خانوادگی تاس و مهره — دو تا چهار نفره</p>
+
+    <div class="setup-card">
+      <div class="setup-label" id="countLabel">تعداد بازیکن‌ها</div>
+      <div class="count-row" id="countRow">
+        <button class="count-btn" data-n="2">۲</button>
+        <button class="count-btn" data-n="3">۳</button>
+        <button class="count-btn active" data-n="4">۴</button>
+      </div>
+
+      <div class="setup-label" id="colorLabel">رنگ بازیکن‌ها را انتخاب کنید</div>
+      <div class="color-grid" id="colorGrid">
+        <div class="color-pick on" data-c="red" style="--c:var(--red)"><div class="swatch"></div><span>قرمز</span></div>
+        <div class="color-pick on" data-c="green" style="--c:var(--green)"><div class="swatch"></div><span>سبز</span></div>
+        <div class="color-pick on" data-c="yellow" style="--c:var(--yellow)"><div class="swatch"></div><span>زرد</span></div>
+        <div class="color-pick on" data-c="blue" style="--c:var(--blue)"><div class="swatch"></div><span>آبی</span></div>
+      </div>
+    </div>
+
+    <button class="start-btn" id="startBtn">شروع بازی</button>
+  </div>
+
+  <!-- ===== Game screen ===== -->
+  <div id="game">
+    <div class="topbar">
+      <button class="icon-btn" id="restartBtn">بازی جدید</button>
+      <button class="icon-btn" id="rulesBtn">راهنما</button>
+    </div>
+
+    <div class="players-strip" id="playersStrip"></div>
+
+    <div class="board-wrap" id="boardWrap">
+      <div class="board-clip"><svg id="board" viewBox="0 0 600 600"></svg></div>
+      <div class="game-die" id="gameDie"></div>
+    </div>
+
+    <div class="control-row">
+      <div class="status" id="status">برای شروع تاس بریزید</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== Temporary rank banner (shown 3s when a color finishes) ===== -->
+<div id="rankBanner">
+  <div class="rank-banner-card" id="rankBannerCard">
+    <div class="rank-banner-badge" id="rankBannerBadge"></div>
+    <div class="rank-banner-text" id="rankBannerText"></div>
+  </div>
+</div>
+
+<!-- ===== Final results screen ===== -->
+<div id="finalScreen">
+  <div class="final-inner">
+    <h2 class="final-title">نتیجهٔ نهایی</h2>
+    <div class="final-list" id="finalList"></div>
+    <div class="final-actions">
+      <button id="playAgainBtn2">بازی مجدد</button>
+      <button id="exitBtn">خروج از بازی</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Rules modal ===== -->
+<div id="rulesModal">
+  <div class="rules-card">
+    <div class="rules-header">
+      <h2>راهنمای بازی</h2>
+      <button class="rules-close" id="rulesCloseBtn">✕</button>
+    </div>
+    <div class="rules-body">
+      <div class="rule-item"><div class="rule-icon">🎲</div><div class="rule-text">تاس همیشه کنار جعبهٔ وضعیت است. فقط وقتی نوبت شماست روشن و قابل لمس می‌شود.</div></div>
+      <div class="rule-item"><div class="rule-icon">🚪</div><div class="rule-text">برای خارج‌کردن مهره از خانه و ورود به مسیر، باید عدد <b>۶</b> بیاورید.</div></div>
+      <div class="rule-item"><div class="rule-icon">⭐</div><div class="rule-text">خانه‌های ستاره‌دار امن هستند؛ هیچ مهره‌ای در آن‌ها حذف نمی‌شود.</div></div>
+      <div class="rule-item"><div class="rule-icon">🛡️</div><div class="rule-text">خانهٔ ورودی هر رنگ مخصوص خودش است؛ مهره‌های رنگ‌های دیگر از روی آن می‌پرند و اصلاً جزو شمارش حرکتشان نیست.</div></div>
+      <div class="rule-item"><div class="rule-icon">🎯</div><div class="rule-text">اگر مهرهٔ شما روی خانهٔ مهرهٔ رنگ دیگری فرود بیاید (در خانه‌های بدون ستاره)، آن مهره به خانه‌اش برمی‌گردد و برای ورود دوباره باید ۶ بیاورد.</div></div>
+      <div class="rule-item"><div class="rule-icon">🔁</div><div class="rule-text">با آوردن ۶، یک نوبت اضافه می‌گیرید؛ اما سه ۶ پیاپی نوبتتان را از دست می‌دهید.</div></div>
+      <div class="rule-item"><div class="rule-icon">🏠</div><div class="rule-text">برای رسیدن به خانه‌های پایانی، ابتدا باید دقیقاً به درِ ورودی برسید. از آنجا به بعد، فقط با عدد <b>۱</b> و خانه‌به‌خانه جلو می‌روید و نمی‌توانید از روی مهرهٔ جلویی خودتان رد شوید.</div></div>
+      <div class="rule-item"><div class="rule-icon">🏁</div><div class="rule-text">هر رنگ باید هر ۴ مهره‌اش را به خانه‌های پایانی برساند تا کامل شود؛ رتبهٔ هر رنگ بر اساس ترتیب تکمیل‌شدن مشخص می‌شود.</div></div>
+    </div>
+    <div class="rules-footer">
+      <button id="rulesGotItBtn">متوجه شدم</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   GAME LOGIC (state reducer — geometry validated with node tests)
+============================================================ */
+const CELL = 40;
+const PATH = [
+  [6,1],[6,2],[6,3],[6,4],[6,5],
+  [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
+  [0,7],
+  [0,8],[1,8],[2,8],[3,8],[4,8],[5,8],
+  [6,9],[6,10],[6,11],[6,12],[6,13],[6,14],
+  [7,14],
+  [8,14],[8,13],[8,12],[8,11],[8,10],[8,9],
+  [9,8],[10,8],[11,8],[12,8],[13,8],[14,8],
+  [14,7],
+  [14,6],[13,6],[12,6],[11,6],[10,6],[9,6],
+  [8,5],[8,4],[8,3],[8,2],[8,1],[8,0],
+  [7,0],
+  [6,0]
+];
+
+const COLORS = ['red','green','yellow','blue'];
+const NAMES = { red:'قرمز', green:'سبز', yellow:'زرد', blue:'آبی' };
+const START_INDEX = { red:0, green:13, yellow:26, blue:39 };
+const OTHER_STARTS = {};
+COLORS.forEach(c=>{ OTHER_STARTS[c] = new Set(COLORS.filter(o=>o!==c).map(o=>START_INDEX[o])); });
+const SAFE_SET = new Set([0,8,13,21,26,34,39,47]);
+// exactly 4 home-lane cells per color — matches the 4 tokens, and the innermost cell is the finish spot
+const HOME_COLUMN = {
+  red:    [[7,2],[7,3],[7,4],[7,5]],
+  green:  [[2,7],[3,7],[4,7],[5,7]],
+  yellow: [[7,12],[7,11],[7,10],[7,9]],
+  blue:   [[12,7],[11,7],[10,7],[9,7]]
+};
+// each color's own 13-cell block borders its own corner (verified with node self-tests)
+const CORNER_OFFSET = { red:[0,0], green:[360,0], yellow:[360,360], blue:[0,360] };
+const CORNER_KEY = { red:'tl', green:'tr', yellow:'br', blue:'bl' };
+// hex colors used directly for SVG (avoids CSS var() resolution issues inside <svg>)
+const HEX = {
+  red:{main:'#e0483e', dk:'#a8291f', lt:'#f6c9c5', hi:'#ffb4ac'},
+  green:{main:'#2f9e6f', dk:'#1c6b49', lt:'#c8ecdb', hi:'#8de6bd'},
+  yellow:{main:'#f0b429', dk:'#b9820c', lt:'#fbe7b8', hi:'#ffe58a'},
+  blue:{main:'#3d6fd6', dk:'#22459c', lt:'#cbd9f7', hi:'#9db8ff'},
+  cream:'#f6edd9', woodDark:'#241811'
+};
+const YARD_SLOTS = [[-32,-32],[32,-32],[-32,32],[32,32]]; // relative to corner center
+
+function cellCenter(row,col){ return [col*CELL+CELL/2, row*CELL+CELL/2]; }
+function cornerCenter(color){ const [ox,oy]=CORNER_OFFSET[color]; return [ox+120, oy+120]; }
+function yardPixel(color, idx){
+  const [cx,cy] = cornerCenter(color);
+  const [lx,ly] = YARD_SLOTS[idx];
+  return [cx+lx, cy+ly];
+}
+// r: -1 yard | 0..50 main track | 51..54 home lane (4 cells, r=54 = finished)
+function tokenPixel(color, idx, r){
+  if (r === -1) return yardPixel(color, idx);
+  if (r >= 51 && r <= 54){ const [row,col]=HOME_COLUMN[color][r-51]; return cellCenter(row,col); }
+  const abs = (START_INDEX[color] + r) % 52;
+  const [row,col] = PATH[abs];
+  return cellCenter(row,col);
+}
+function absIndex(color, r){ if (r<0 || r>50) return null; return (START_INDEX[color]+r)%52; }
+function isSafeAbs(abs){ return SAFE_SET.has(abs); }
+
+function createGame(activeColors){
+  const players = {};
+  activeColors.forEach(c=>{ players[c] = { color:c, tokens:[-1,-1,-1,-1], finishedCount:0 }; });
+  return { players, order:activeColors.slice(), turnIdx:0, consecutiveSixes:0, winner:null, finishOrder:[] };
+}
+function currentColor(g){ return g.order[g.turnIdx]; }
+
+// Advance from r (0..49) by `dice` REAL steps. Another color's entry/start cell never
+// counts as a step — tokens jump straight over it for free. Returns final position
+// (<=50) or null if that would overshoot the door.
+function advanceOnTrack(color, r, dice){
+  let pos = r;
+  let remaining = dice;
+  while (remaining > 0){
+    pos++;
+    if (pos > 50) return null;
+    const abs = absIndex(color, pos);
+    if (OTHER_STARTS[color].has(abs)) continue; // free jump, doesn't consume the roll
+    remaining--;
+  }
+  return pos;
+}
+
+// Movement in the finish lane is exactly ONE cell per roll of 1 — a token counts as
+// arrived (finishedCount) the moment it FIRST enters the lane, but can still be nudged
+// one more cell forward on a later turn to clear room for the tokens behind it, until
+// it eventually settles at the last empty cell it can reach.
+function movableTokens(g, color, dice){
+  const p = g.players[color]; const moves=[];
+  if (p.finishedCount===4) return moves; // this color is fully home — no turn at all
+  p.tokens.forEach((r,idx)=>{
+    if (r===-1){ if (dice===6) moves.push(idx); return; }
+    if (r===54) return; // nowhere further to go
+    if (r>=50){
+      if (dice!==1) return; // the finish lane only ever moves one house at a time
+      const targetR = r+1;
+      const occupied = p.tokens.some((otherR,otherIdx)=> otherIdx!==idx && otherR===targetR);
+      if (occupied) return; // that house is taken — wait for it to clear
+      moves.push(idx);
+      return;
+    }
+    if (advanceOnTrack(color, r, dice) !== null) moves.push(idx);
+  });
+  return moves;
+}
+function applyMove(g, color, tokenIdx, dice){
+  const p = g.players[color];
+  const oldR = p.tokens[tokenIdx];
+  const result = { captured:[], finished:false, won:false, rank:null };
+  let newR;
+  if (oldR===-1) newR = 0;
+  else if (oldR>=50) newR = oldR+1; // exactly one house
+  else newR = advanceOnTrack(color, oldR, dice);
+  p.tokens[tokenIdx] = newR;
+
+  const firstEntry = oldR < 51 && newR >= 51;
+  if (firstEntry){
+    p.finishedCount++;
+    result.finished = true;
+    if (p.finishedCount===4){
+      g.finishOrder.push(color);
+      result.rank = g.finishOrder.length;
+      if (!g.winner) g.winner = color; // first to finish all 4
+      result.won = true;
+    }
+    return result;
+  }
+  if (newR>=51) return result; // just repositioning deeper in the lane — already counted, no capture zone here
+
+  const abs = absIndex(color, newR);
+  if (abs!==null && !isSafeAbs(abs)){
+    COLORS.forEach(other=>{
+      if (other===color) return;
+      const op = g.players[other]; if (!op) return;
+      op.tokens.forEach((otherR,otherIdx)=>{
+        if (otherR<0 || otherR>50) return;
+        if (absIndex(other,otherR)===abs){
+          op.tokens[otherIdx] = -1;
+          result.captured.push({ color:other, idx:otherIdx });
+        }
+      });
+    });
+  }
+  return result;
+}
+function isGameOver(g){
+  // the game ends once only one color is left playing — that color is automatically last
+  return g.order.length - g.finishOrder.length <= 1;
+}
+function finalizeRanking(g){
+  if (g.finishOrder.length < g.order.length){
+    const remaining = g.order.filter(c => !g.finishOrder.includes(c));
+    g.finishOrder.push(...remaining);
+  }
+}
+function advanceTurn(g, dice){
+  if (isGameOver(g)) return;
+  if (dice===6){
+    g.consecutiveSixes++;
+    if (g.consecutiveSixes<3 && g.players[currentColor(g)].finishedCount<4) return; // extra turn, same player
+    g.consecutiveSixes=0;
+  } else {
+    g.consecutiveSixes=0;
+  }
+  for (let i=0;i<g.order.length;i++){
+    g.turnIdx = (g.turnIdx+1)%g.order.length;
+    if (g.players[currentColor(g)].finishedCount<4) break; // skip colors that are fully home
+  }
+}
+
+/* ============================================================
+   UI
+============================================================ */
+const modeSelectEl = document.getElementById('modeSelect');
+const setupEl = document.getElementById('setup');
+const gameEl = document.getElementById('game');
+const countRow = document.getElementById('countRow');
+const colorGrid = document.getElementById('colorGrid');
+const countLabel = document.getElementById('countLabel');
+const colorLabel = document.getElementById('colorLabel');
+const startBtn = document.getElementById('startBtn');
+const boardSvg = document.getElementById('board');
+const boardWrap = document.getElementById('boardWrap');
+const statusEl = document.getElementById('status');
+const playersStrip = document.getElementById('playersStrip');
+
+let desiredCount = 4;
+let mode = 'group'; // 'group' | 'single'
+
+function refreshColorLocks(){
+  const picks = [...colorGrid.querySelectorAll('.color-pick')];
+  const onCount = picks.filter(p=>p.classList.contains('on')).length;
+  if (mode === 'single'){
+    startBtn.disabled = onCount !== 1;
+    startBtn.textContent = 'شروع بازی';
+    return;
+  }
+  startBtn.disabled = onCount !== desiredCount;
+  startBtn.textContent = onCount === desiredCount ? 'شروع بازی' : `${onCount} از ${desiredCount} رنگ انتخاب شده`;
+}
+countRow.addEventListener('click', e=>{
+  const btn = e.target.closest('.count-btn'); if (!btn) return;
+  [...countRow.children].forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  desiredCount = parseInt(btn.dataset.n,10);
+  if (mode === 'single'){ refreshColorLocks(); return; }
+  const picks = [...colorGrid.querySelectorAll('.color-pick')];
+  let on = picks.filter(p=>p.classList.contains('on'));
+  if (on.length > desiredCount) on.slice(desiredCount).forEach(p=>p.classList.remove('on'));
+  else if (on.length < desiredCount) picks.filter(p=>!p.classList.contains('on')).slice(0, desiredCount-on.length).forEach(p=>p.classList.add('on'));
+  refreshColorLocks();
+});
+colorGrid.addEventListener('click', e=>{
+  const pick = e.target.closest('.color-pick'); if (!pick) return;
+  if (mode === 'single'){
+    [...colorGrid.querySelectorAll('.color-pick')].forEach(p=>p.classList.remove('on'));
+    pick.classList.add('on');
+    refreshColorLocks();
+    return;
+  }
+  const onCount = [...colorGrid.querySelectorAll('.color-pick.on')].length;
+  if (pick.classList.contains('on')){ if (onCount > 1) pick.classList.remove('on'); }
+  else { if (onCount < desiredCount) pick.classList.add('on'); }
+  refreshColorLocks();
+});
+
+document.querySelectorAll('.mode-card').forEach(card=>{
+  card.addEventListener('click', ()=>{
+    mode = card.dataset.mode;
+    modeSelectEl.style.display = 'none';
+    setupEl.classList.add('show');
+    if (mode === 'single'){
+      countLabel.textContent = 'چند نفر کل بازی کنند؟ (شما + ربات‌ها)';
+      colorLabel.textContent = 'رنگ خودتان را انتخاب کنید';
+      [...colorGrid.querySelectorAll('.color-pick')].forEach((p,i)=>p.classList.toggle('on', i===0));
+    } else {
+      countLabel.textContent = 'تعداد بازیکن‌ها';
+      colorLabel.textContent = 'رنگ بازیکن‌ها را انتخاب کنید';
+      [...colorGrid.querySelectorAll('.color-pick')].forEach((p,i)=>p.classList.toggle('on', i<desiredCount));
+    }
+    refreshColorLocks();
+  });
+});
+document.getElementById('backToModeBtn').addEventListener('click', ()=>{
+  setupEl.classList.remove('show');
+  modeSelectEl.style.display = 'flex';
+});
+
+let game = null;
+let busy = false;              // true while rolling or animating
+let awaitingChoice = null;     // {dice, moves}
+let diceFaces = {};            // last shown face per color
+let botTimer = null;           // pending bot-turn timeout, so we never double-schedule
+
+startBtn.addEventListener('click', ()=>{
+  if (mode === 'single'){
+    const humanColor = colorGrid.querySelector('.color-pick.on').dataset.c;
+    const others = COLORS.filter(c=>c!==humanColor).slice(0, desiredCount-1);
+    const colors = COLORS.filter(c=>c===humanColor || others.includes(c));
+    startGame(colors, humanColor);
+  } else {
+    const picks = [...colorGrid.querySelectorAll('.color-pick.on')].map(p=>p.dataset.c);
+    startGame(COLORS.filter(c=>picks.includes(c)), null);
+  }
+});
+document.getElementById('restartBtn').addEventListener('click', ()=>{
+  if (botTimer){ clearTimeout(botTimer); botTimer=null; }
+  gameEl.classList.remove('show');
+  setupEl.classList.remove('show');
+  modeSelectEl.style.display = 'flex';
+});
+document.getElementById('rulesBtn').addEventListener('click', ()=>{
+  document.getElementById('rulesModal').classList.add('show');
+});
+document.getElementById('rulesCloseBtn').addEventListener('click', ()=>{
+  document.getElementById('rulesModal').classList.remove('show');
+});
+document.getElementById('rulesGotItBtn').addEventListener('click', ()=>{
+  document.getElementById('rulesModal').classList.remove('show');
+});
+document.getElementById('playAgainBtn2').addEventListener('click', ()=>{
+  document.getElementById('finalScreen').classList.remove('show');
+  startGame(game.order.slice(), game.humanColor);
+});
+document.getElementById('exitBtn').addEventListener('click', ()=>{
+  if (botTimer){ clearTimeout(botTimer); botTimer=null; }
+  document.getElementById('finalScreen').classList.remove('show');
+  gameEl.classList.remove('show');
+  setupEl.classList.remove('show');
+  modeSelectEl.style.display = 'flex';
+});
+
+function startGame(colors, humanColor){
+  if (botTimer){ clearTimeout(botTimer); botTimer=null; }
+  game = createGame(colors);
+  game.humanColor = humanColor || null; // null = group mode, everyone is human
+  busy = false;
+  awaitingChoice = null;
+  diceFaces = {};
+  colors.forEach(c=> diceFaces[c]=1);
+  hideRankBanner();
+  document.getElementById('finalScreen').classList.remove('show');
+  setupEl.classList.remove('show');
+  gameEl.classList.add('show');
+  buildBoard();
+  buildPlayersStrip();
+  buildGameDie();
+  render();
+  const firstColor = currentColor(game);
+  setStatus(isBot(firstColor)
+    ? `نوبت ربات <b>${NAMES[firstColor]}</b> — کمی صبر کنید`
+    : `نوبت <b>${NAMES[firstColor]}</b> — تاس را لمس کند`);
+}
+
+/* ---------- Board SVG ---------- */
+function buildBoard(){
+  const svgns = 'http://www.w3.org/2000/svg';
+  boardSvg.innerHTML = '';
+
+  const defs = document.createElementNS(svgns,'defs');
+  boardSvg.appendChild(defs);
+
+  function addHatchPattern(id, colorLt, colorMain){
+    const pat = document.createElementNS(svgns,'pattern');
+    pat.setAttribute('id',id); pat.setAttribute('width',7); pat.setAttribute('height',7);
+    pat.setAttribute('patternTransform','rotate(45)');
+    pat.setAttribute('patternUnits','userSpaceOnUse');
+    const bg = document.createElementNS(svgns,'rect');
+    bg.setAttribute('width',7); bg.setAttribute('height',7); bg.setAttribute('fill',colorLt);
+    const line = document.createElementNS(svgns,'rect');
+    line.setAttribute('width',3); line.setAttribute('height',7); line.setAttribute('fill',colorMain); line.setAttribute('opacity',.55);
+    pat.appendChild(bg); pat.appendChild(line);
+    defs.appendChild(pat);
+  }
+  function addRadialGradient(id, stops, cx, cy){
+    const rg = document.createElementNS(svgns,'radialGradient');
+    rg.setAttribute('id',id); rg.setAttribute('cx',cx||'50%'); rg.setAttribute('cy',cy||'50%'); rg.setAttribute('r','75%');
+    stops.forEach(([off,col,op])=>{
+      const stop = document.createElementNS(svgns,'stop');
+      stop.setAttribute('offset', off+'%'); stop.setAttribute('stop-color', col);
+      if (op!==undefined) stop.setAttribute('stop-opacity', op);
+      rg.appendChild(stop);
+    });
+    defs.appendChild(rg);
+  }
+  addRadialGradient('boardBgGrad', [[0,'#fffaf1',1],[70,'#f3e6c4',1],[100,'#e6d4a4',1]]);
+  addRadialGradient('coreGrad', [[0,'#fffbe8',1],[45,'#f3d778',1],[100,'#a8790a',1]], '38%','32%');
+  addRadialGradient('medallionGlow', [[0,'#c9a227',.4],[100,'#c9a227',0]]);
+  COLORS.forEach(c=>{
+    addHatchPattern('hatch-'+c, HEX[c].lt, HEX[c].main);
+    addRadialGradient('gem-'+c, [[0,HEX[c].hi,1],[55,HEX[c].main,1],[100,HEX[c].dk,1]], '35%','30%');
+    addRadialGradient('aura-'+c, [[0,HEX[c].main,.32],[100,HEX[c].main,0]]);
+  });
+
+  function rect(x,y,w,h,fill,extra){
+    const r = document.createElementNS(svgns,'rect');
+    r.setAttribute('x',x); r.setAttribute('y',y); r.setAttribute('width',w); r.setAttribute('height',h);
+    r.setAttribute('fill',fill);
+    if (extra) Object.entries(extra).forEach(([k,v])=>r.setAttribute(k,v));
+    boardSvg.appendChild(r);
+    return r;
+  }
+  function poly(pts, fill, extra){
+    const p = document.createElementNS(svgns,'polygon');
+    p.setAttribute('points', pts.map(pt=>pt.join(',')).join(' '));
+    p.setAttribute('fill', fill);
+    if (extra) Object.entries(extra).forEach(([k,v])=>p.setAttribute(k,v));
+    boardSvg.appendChild(p);
+    return p;
+  }
+  function circle(cx,cy,r,fill,extra){
+    const c = document.createElementNS(svgns,'circle');
+    c.setAttribute('cx',cx); c.setAttribute('cy',cy); c.setAttribute('r',r); c.setAttribute('fill',fill);
+    if (extra) Object.entries(extra).forEach(([k,v])=>c.setAttribute(k,v));
+    boardSvg.appendChild(c);
+    return c;
+  }
+  function line(x1,y1,x2,y2,stroke,w,extra){
+    const l = document.createElementNS(svgns,'line');
+    l.setAttribute('x1',x1); l.setAttribute('y1',y1); l.setAttribute('x2',x2); l.setAttribute('y2',y2);
+    l.setAttribute('stroke',stroke); l.setAttribute('stroke-width',w); l.setAttribute('stroke-linecap','round');
+    if (extra) Object.entries(extra).forEach(([k,v])=>l.setAttribute(k,v));
+    boardSvg.appendChild(l);
+    return l;
+  }
+  function svgPath(d, fill, extra){
+    const p = document.createElementNS(svgns,'path');
+    p.setAttribute('d', d); p.setAttribute('fill', fill);
+    if (extra) Object.entries(extra).forEach(([k,v])=>p.setAttribute(k,v));
+    boardSvg.appendChild(p);
+    return p;
+  }
+  function star(cx,cy,size,fill){
+    const pts=[]; const spikes=5; const outerR=size, innerR=size*0.45;
+    for(let i=0;i<spikes*2;i++){
+      const ang = (Math.PI/spikes)*i - Math.PI/2;
+      const rad = i%2===0 ? outerR: innerR;
+      pts.push([cx+Math.cos(ang)*rad, cy+Math.sin(ang)*rad]);
+    }
+    poly(pts, fill);
+  }
+
+  const LINE_COLOR = '#c9a973';
+  const NODE_STROKE = '#a9895a';
+  const NODE_FILL = '#fffdf6';
+  const NODE_R = 15;
+
+  // luxe parchment background
+  rect(0,0,600,600,'url(#boardBgGrad)');
+
+  // ---- connecting edges (drawn first, sit behind the nodes) ----
+  for (let i=0;i<52;i++){
+    const [r1,c1] = PATH[i];
+    const [r2,c2] = PATH[(i+1)%52];
+    const [x1,y1] = cellCenter(r1,c1), [x2,y2] = cellCenter(r2,c2);
+    line(x1,y1,x2,y2, LINE_COLOR, 5);
+  }
+  COLORS.forEach(c=>{
+    const chain = HOME_COLUMN[c];
+    for (let i=0;i<chain.length-1;i++){
+      const [x1,y1] = cellCenter(...chain[i]);
+      const [x2,y2] = cellCenter(...chain[i+1]);
+      line(x1,y1,x2,y2, HEX[c].dk, 5, {opacity:.55});
+    }
+    // entrance edge: last main-track cell before turning off -> first home column cell
+    const entranceAbs = (START_INDEX[c] + 50) % 52;
+    const [ex,ey] = cellCenter(...PATH[entranceAbs]);
+    const [hx,hy] = cellCenter(...chain[0]);
+    line(ex,ey,hx,hy, LINE_COLOR, 5);
+    // exit edge: last home column cell -> center
+    const [lx,ly] = cellCenter(...chain[chain.length-1]);
+    line(lx,ly,300,300, HEX[c].dk, 4, {opacity:.5});
+  });
+
+  // ---- main track nodes ----
+  PATH.forEach(([row,col], i)=>{
+    const [cx,cy] = cellCenter(row,col);
+    const isStart = COLORS.some(c=>START_INDEX[c]===i);
+    const startColor = COLORS.find(c=>START_INDEX[c]===i);
+    circle(cx,cy,NODE_R, NODE_FILL, {
+      stroke: isStart ? HEX[startColor].main : NODE_STROKE,
+      'stroke-width': isStart ? 3.5 : 2
+    });
+    if (SAFE_SET.has(i)) star(cx,cy,7.5,'#c9a97355');
+  });
+
+  // ---- home column nodes: 4 uniform patterned cells, one per token ----
+  COLORS.forEach(c=>{
+    HOME_COLUMN[c].forEach(([row,col])=>{
+      const [cx,cy] = cellCenter(row,col);
+      circle(cx,cy,NODE_R+2, `url(#hatch-${c})`, {stroke:HEX[c].dk,'stroke-width':3});
+      star(cx,cy,7,HEX[c].dk);
+    });
+  });
+
+  // ---- center medallion: soft glow + curved gem petals + gold rings + cabochon core ----
+  circle(300,300,72,'url(#medallionGlow)');
+  const PETAL_D = 'M300,300 C281,283 276,248 300,224 C324,248 319,283 300,300 Z';
+  const petalAngle = { green:0, yellow:90, blue:180, red:270 };
+  COLORS.forEach(c=>{
+    svgPath(PETAL_D, `url(#gem-${c})`, {
+      transform:`rotate(${petalAngle[c]} 300 300)`,
+      stroke:HEX[c].dk, 'stroke-width':2
+    });
+  });
+  circle(300,300,66,'none',{stroke:'#c9a227','stroke-width':2});
+  circle(300,300,58,'none',{stroke:'#c9a227','stroke-width':1, opacity:.5});
+  circle(300,300,15,'url(#coreGrad)',{stroke:'#8a6d1f','stroke-width':2});
+  circle(300,300,15,'none',{stroke:'#fffbe8','stroke-width':1, opacity:.6});
+  circle(295,295,4,'#ffffff',{opacity:.85});
+
+  // ---- corner yards: soft glow aura + decorative dashed ring + empty sockets ----
+  COLORS.forEach(c=>{
+    const [cx,cy] = cornerCenter(c);
+    circle(cx,cy,68,`url(#aura-${c})`);
+    circle(cx,cy,60,'none',{stroke:HEX[c].dk,'stroke-width':1.4,'stroke-dasharray':'2 6', opacity:.45});
+    [[-32,-32],[32,-32],[-32,32],[32,32]].forEach(([lx,ly])=>{
+      circle(cx+lx, cy+ly, 16, NODE_FILL, {stroke:HEX[c].main,'stroke-width':2.5});
+    });
+  });
+
+  const g = document.createElementNS(svgns,'g');
+  g.setAttribute('id','tokenLayer');
+  boardSvg.appendChild(g);
+}
+
+/* ---------- Single die (fixed position, colored border shows whose turn it is) ---------- */
+const DIE_PIP_PATTERNS = { 1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8] };
+function buildGameDie(){
+  const el = document.getElementById('gameDie');
+  el.innerHTML = '';
+  for (let i=0;i<9;i++){
+    const p = document.createElement('div');
+    p.className = 'die-pip';
+    el.appendChild(p);
+  }
+  paintDieFace(1);
+  placeDieAtCurrentPlayer();
+}
+document.getElementById('gameDie').addEventListener('click', ()=>{ if (game) onDiceTap(currentColor(game)); });
+function paintDieFace(n){
+  const el = document.getElementById('gameDie');
+  if (!el) return;
+  const pips = el.querySelectorAll('.die-pip');
+  pips.forEach(p=>p.classList.remove('on'));
+  DIE_PIP_PATTERNS[n].forEach(i=>pips[i].classList.add('on'));
+}
+const glowByColor = { red:'#ff8a80', green:'#7de8bb', yellow:'#ffe08a', blue:'#9db8ff' };
+function placeDieAtCurrentPlayer(){
+  const el = document.getElementById('gameDie');
+  if (!el || !game) return;
+  const c = currentColor(game);
+  el.classList.remove('pos-tl','pos-tr','pos-br','pos-bl');
+  el.classList.add('pos-' + CORNER_KEY[c]);
+  el.style.setProperty('--glow', glowByColor[c]);
+  el.style.borderColor = HEX[c].dk;
+  const isWaiting = busy || !!awaitingChoice || isGameOver(game);
+  el.classList.toggle('waiting', isWaiting);
+  el.classList.toggle('active', !isWaiting);
+  maybeTriggerBotTurn();
+}
+function isBot(color){
+  return !!(game && game.humanColor && color !== game.humanColor);
+}
+function maybeTriggerBotTurn(){
+  if (botTimer) return; // already scheduled
+  if (!game || busy || awaitingChoice || isGameOver(game)) return;
+  const c = currentColor(game);
+  if (!isBot(c)) return;
+  botTimer = setTimeout(()=>{
+    botTimer = null;
+    if (!game || busy || awaitingChoice || isGameOver(game)) return;
+    if (currentColor(game) !== c) return; // state moved on already, don't act stale
+    onDiceTap(c);
+  }, 1600);
+}
+// Simple heuristic: prefer captures, then entering from the yard, then progressing
+// tokens already in the finish lane, then just the most-advanced token as a tiebreak.
+function pickBotMove(color, moves, dice){
+  let best = moves[0], bestScore = -Infinity;
+  moves.forEach(idx=>{
+    const r = game.players[color].tokens[idx];
+    let score = r; // small bias toward advancing tokens further along
+    const clone = JSON.parse(JSON.stringify(game));
+    const res = applyMove(clone, color, idx, dice);
+    if (res.captured && res.captured.length) score += 200;
+    if (r === -1) score += 60; // getting a new token onto the board
+    if (r >= 50) score += 80;  // progressing toward / within the finish lane
+    if (res.finished) score += 40;
+    if (score > bestScore){ bestScore = score; best = idx; }
+  });
+  return best;
+}
+
+/* ---------- Players strip ---------- */
+function buildPlayersStrip(){
+  playersStrip.innerHTML='';
+  game.order.forEach(c=>{
+    const chip = document.createElement('div');
+    chip.className='player-chip';
+    chip.dataset.c=c;
+    chip.style.setProperty('--c', HEX[c].main);
+    const botTag = isBot(c) ? ' <span class="bot-badge">🤖</span>' : '';
+    chip.innerHTML = `<div class="rank-badge"></div><div class="dot"></div><div class="prog">${NAMES[c]}${botTag} · <span class="fc">0</span>/۴</div>`;
+    playersStrip.appendChild(chip);
+  });
+}
+function toPersianDigits(n){
+  const d = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+  return String(n).split('').map(ch => /[0-9]/.test(ch) ? d[ch] : ch).join('');
+}
+function turnStatusText(){
+  const c = currentColor(game);
+  return isBot(c) ? `نوبت ربات <b>${NAMES[c]}</b>` : `نوبت <b>${NAMES[c]}</b>`;
+}
+function updatePlayersStrip(){
+  const cur = currentColor(game);
+  [...playersStrip.children].forEach(chip=>{
+    const c = chip.dataset.c;
+    const p = game.players[c];
+    chip.classList.toggle('turn', c === cur && p.finishedCount<4);
+    chip.querySelector('.fc').textContent = toPersianDigits(p.finishedCount);
+    const isDone = p.finishedCount===4;
+    chip.classList.toggle('done', isDone);
+    if (isDone){
+      const rank = game.finishOrder.indexOf(c)+1;
+      chip.querySelector('.rank-badge').textContent = toPersianDigits(rank);
+    }
+  });
+}
+
+/* ---------- Token drawing (glossy gem, matches the round board motif) ---------- */
+const svgns = 'http://www.w3.org/2000/svg';
+function makeToken(color, big){
+  const g = document.createElementNS(svgns,'g');
+  const s = big ? 1 : 0.74;
+  const dk = HEX[color].dk;
+
+  const shadow = document.createElementNS(svgns,'ellipse');
+  shadow.setAttribute('cx',0); shadow.setAttribute('cy', 10*s); shadow.setAttribute('rx', 9*s); shadow.setAttribute('ry', 3*s);
+  shadow.setAttribute('fill','#00000030');
+
+  const body = document.createElementNS(svgns,'circle');
+  body.setAttribute('class','pawn-body');
+  body.setAttribute('cx',0); body.setAttribute('cy',0); body.setAttribute('r', 11*s);
+  body.setAttribute('fill', `url(#gem-${color})`);
+  body.setAttribute('stroke', dk);
+  body.setAttribute('stroke-width', 1.8*s);
+
+  const hi = document.createElementNS(svgns,'ellipse');
+  hi.setAttribute('cx', -3.4*s); hi.setAttribute('cy', -4.2*s); hi.setAttribute('rx', 3.2*s); hi.setAttribute('ry', 2*s);
+  hi.setAttribute('fill', '#ffffff'); hi.setAttribute('opacity', .8);
+  hi.setAttribute('transform','rotate(-30)');
+
+  const ring = document.createElementNS(svgns,'circle');
+  ring.setAttribute('class','pawn-ring');
+  ring.setAttribute('cx',0); ring.setAttribute('cy',0); ring.setAttribute('r', 16);
+  ring.setAttribute('fill','none'); ring.setAttribute('stroke', '#ffffff'); ring.setAttribute('stroke-width', 2);
+  ring.setAttribute('stroke-dasharray','3 4'); ring.setAttribute('opacity', 0);
+
+  g.appendChild(shadow); g.appendChild(ring); g.appendChild(body); g.appendChild(hi);
+  return g;
+}
+
+/* ---------- Token rendering ---------- */
+function render(){
+  updatePlayersStrip();
+  placeDieAtCurrentPlayer();
+
+  const layer = document.getElementById('tokenLayer');
+  layer.innerHTML='';
+
+  const buckets = {};
+  const all = [];
+  game.order.forEach(color=>{
+    game.players[color].tokens.forEach((r, idx)=>{
+      const [x,y] = tokenPixel(color, idx, r);
+      const key = Math.round(x)+'_'+Math.round(y);
+      buckets[key] = buckets[key] || [];
+      buckets[key].push({color, idx});
+      all.push({color, idx, r, x, y, key});
+    });
+  });
+  const offsets4 = [[-7,-7],[7,-7],[-7,7],[7,7]];
+
+  all.forEach(t=>{
+    const bucket = buckets[t.key];
+    let x=t.x, y=t.y;
+    const stacked = bucket.length>1 && t.r!==-1; // don't jitter yard slots (already spaced)
+    if (stacked){
+      const pos = bucket.findIndex(b=>b.color===t.color && b.idx===t.idx);
+      const off = offsets4[pos % 4];
+      x = t.x + off[0]; y = t.y + off[1];
+    }
+    const g = document.createElementNS(svgns,'g');
+    g.setAttribute('id', `tok-${t.color}-${t.idx}`);
+    g.setAttribute('class','token');
+    g.setAttribute('transform', `translate(${x},${y}) scale(${stacked?0.72:1})`);
+    g.appendChild(makeToken(t.color, !stacked));
+
+    const isMovable = awaitingChoice && t.color===currentColor(game) && awaitingChoice.moves.includes(t.idx);
+    if (isMovable){
+      g.classList.add('movable');
+      g.querySelectorAll('.pawn-ring').forEach(r=>r.setAttribute('opacity',.9));
+      g.addEventListener('click', ()=>chooseToken(t.idx));
+    }
+    layer.appendChild(g);
+  });
+}
+
+/* ---------- Dice + turn flow ---------- */
+function setStatus(html){ statusEl.innerHTML = html; }
+
+function onDiceTap(color){
+  if (busy || awaitingChoice || isGameOver(game)) return;
+  if (color !== currentColor(game)) return;
+  busy = true;
+  placeDieAtCurrentPlayer();
+  const el = document.getElementById('gameDie');
+  el.classList.add('tossing');
+  let ticks = 0;
+  const spin = setInterval(()=>{
+    paintDieFace(1+Math.floor(Math.random()*6));
+    ticks++;
+    if (ticks>9){ clearInterval(spin); el.classList.remove('tossing'); finishRoll(color); }
+  }, 95);
+}
+
+function finishRoll(color){
+  const dice = 1+Math.floor(Math.random()*6);
+  paintDieFace(dice);
+  const moves = movableTokens(game, color, dice);
+  const botLabel = isBot(color) ? `ربات ${NAMES[color]}` : `<b>${NAMES[color]}</b>`;
+
+  if (moves.length===0){
+    setStatus(`${botLabel} عدد ${toPersianDigits(dice)} آورد — حرکتی ممکن نیست`);
+    advanceTurn(game, dice);
+    busy = false;
+    render();
+    setTimeout(()=>{ setStatus(turnStatusText() + (isBot(currentColor(game)) ? ` — کمی صبر کنید` : ` — تاس را لمس کند`)); }, 1100);
+    return;
+  }
+
+  awaitingChoice = { dice, moves };
+  busy = false;
+  if (isBot(color)){
+    setStatus(`${botLabel} عدد ${toPersianDigits(dice)} آورد — در حال تصمیم‌گیری...`);
+  } else {
+    setStatus(`${botLabel} عدد ${toPersianDigits(dice)} آورد — یکی از مهره‌های روشن را لمس کنید`);
+  }
+  render();
+
+  if (isBot(color)){
+    botTimer = setTimeout(()=>{
+      botTimer = null;
+      if (!awaitingChoice) return;
+      const pick = pickBotMove(color, moves, dice);
+      chooseToken(pick);
+    }, 1300);
+  }
+}
+
+function chooseToken(idx){
+  if (!awaitingChoice || busy) return;
+  const { dice } = awaitingChoice;
+  const color = currentColor(game);
+  awaitingChoice = null;
+  busy = true;
+  render();
+  animateMove(color, idx, dice, ()=>{
+    const result = applyMove(game, color, idx, dice);
+    finalizeMove(color, idx, dice, result);
+  });
+}
+
+function animateMove(color, idx, dice, done){
+  const p = game.players[color];
+  const startR = p.tokens[idx];
+  let seq = [];
+  if (startR === -1){
+    seq = [0];
+  } else if (startR >= 50){
+    seq = [startR+1]; // exactly one house
+  } else {
+    // walk the real track, skipping foreign start cells invisibly (jump straight past them)
+    let pos = startR, remaining = dice;
+    while (remaining > 0){
+      pos++;
+      const abs = absIndex(color, pos);
+      if (pos<=50 && OTHER_STARTS[color].has(abs)){ continue; }
+      remaining--;
+      seq.push(pos);
+    }
+  }
+  const el = document.getElementById(`tok-${color}-${idx}`);
+  let i=0;
+  function step(){
+    if (i>=seq.length){ done(); return; }
+    const r = seq[i];
+    const [x,y] = tokenPixel(color, idx, r);
+    if (el) el.setAttribute('transform', `translate(${x},${y})`);
+    i++;
+    setTimeout(step, 230);
+  }
+  step();
+}
+
+function finalizeMove(color, idx, dice, result){
+  render();
+
+  if (result.won){
+    const rank = result.rank;
+    const gameOver = isGameOver(game);
+    showRankBanner(color, rank);
+    if (!gameOver){
+      advanceTurn(game, dice);
+      setTimeout(()=>{
+        hideRankBanner();
+        busy = false;
+        render();
+        setStatus(turnStatusText());
+      }, 3400);
+    } else {
+      finalizeRanking(game);
+      setTimeout(()=>{
+        hideRankBanner();
+        showFinalScreen();
+      }, 3400);
+    }
+    return;
+  }
+
+  let msg = '';
+  if (result.captured.length){
+    msg = result.captured.map(c=>NAMES[c.color]).join('، ') + ' به خانه برگشت! 🎯 ';
+  }
+  if (result.finished){ msg += `مهرهٔ <b>${NAMES[color]}</b> به مرکز رسید! `; }
+
+  advanceTurn(game, dice);
+  busy = false;
+
+  if (dice===6 && game.consecutiveSixes>0 && currentColor(game)===color){
+    setStatus(msg + `${NAMES[color]} یک نوبت دیگر دارد (۶ آورد)`);
+  } else if (dice===6 && game.consecutiveSixes===0){
+    setStatus('سه ۶ پیاپی — نوبت از دست رفت. حالا نوبت ' + `<b>${NAMES[currentColor(game)]}</b>`);
+  } else {
+    setStatus((msg ? msg + ' — ' : '') + turnStatusText());
+  }
+  render();
+}
+
+const RANK_TEXT = { 1:'برنده شد', 2:'به مقام دوم رسید', 3:'به مقام سوم رسید', 4:'به مقام چهارم رسید' };
+function showRankBanner(color, rank){
+  const banner = document.getElementById('rankBanner');
+  const badge = document.getElementById('rankBannerBadge');
+  const text = document.getElementById('rankBannerText');
+  banner.style.setProperty('--c', HEX[color].main);
+  badge.textContent = toPersianDigits(rank);
+  text.textContent = `رنگ ${NAMES[color]} ${RANK_TEXT[rank] || 'به پایان رسید'}`;
+  banner.classList.add('show');
+}
+function hideRankBanner(){
+  document.getElementById('rankBanner').classList.remove('show');
+}
+
+function showFinalScreen(){
+  const screen = document.getElementById('finalScreen');
+  const list = document.getElementById('finalList');
+  list.innerHTML = '';
+  game.finishOrder.forEach((c, i)=>{
+    const row = document.createElement('div');
+    row.className = 'final-row';
+    row.style.setProperty('--c', HEX[c].main);
+    row.innerHTML = `<div class="final-rank-num">${toPersianDigits(i+1)}</div><div class="final-dot"></div><div class="final-name">${NAMES[c]}</div>`;
+    list.appendChild(row);
+  });
+  screen.classList.add('show');
+  [...list.children].forEach((row, i)=>{
+    setTimeout(()=>row.classList.add('show'), 400 + i*600);
+  });
+}
+
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
